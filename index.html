@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مصاريف وصيانة سيات أتيكا 2024</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 900px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi strong { display: block; font-size: 1.15rem; color: var(--accent); margin-top: 4px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, button {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.95rem;
+    }
+    button { background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer; border: none; }
+    button.secondary { background: #334155; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: right; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .actions button { width: auto; padding: 9px 14px; }
+    .hero-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; display: none; margin-top: 10px; }
+    .bar { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar > i { display: block; height: 100%; background: var(--ok); width: 0%; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Seat Ateca 2024 — 2.0 TDI (150ch) DSG7 DQ381</h1>
+      <div class="muted">تتبع المصاريف والصيانة والقرض (DH) — تخزين محلي عبر localStorage</div>
+      <div class="actions">
+        <label style="margin:0; width:auto;">
+          <span class="secondary" style="display:inline-block; padding:9px 14px; border-radius:8px; cursor:pointer;">تحديث صورة السيارة</span>
+          <input type="file" id="carPhotoInput" accept="image/*" style="display:none;" />
+        </label>
+        <button class="secondary" onclick="exportJSON()">تصدير JSON</button>
+        <label style="margin:0; width:auto;">
+          <span class="secondary" style="display:inline-block; padding:9px 14px; border-radius:8px; cursor:pointer;">استيراد JSON</span>
+          <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+        </label>
+      </div>
+      <img id="carPhoto" class="hero-img" alt="Seat Ateca" />
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="kpi"><span class="muted">العداد الحالي</span><strong id="kpiOdo">0 km</strong></div>
+        <div class="kpi"><span class="muted">مجموع المصاريف</span><strong id="kpiSpent">0 DH</strong></div>
+        <div class="kpi"><span class="muted">الأقساط المؤداة (منذ 05/2024)</span><strong id="kpiLoanPaid">0 DH</strong></div>
+        <div class="kpi"><span class="muted">المتبقي من القرض (إلى 04/2031)</span><strong id="kpiLoanLeft">0 DH</strong></div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="muted" id="loanProgressText">تقدم القرض: 0%</div>
+        <div class="bar"><i id="loanBar"></i></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>إضافة مصروف / صيانة</h2>
+      <form id="expenseForm" class="row">
+        <div>
+          <label>التاريخ</label>
+          <input type="date" id="date" required />
+        </div>
+        <div>
+          <label>العداد (km)</label>
+          <input type="number" id="odo" min="0" required />
+        </div>
+        <div>
+          <label>البند</label>
+          <select id="category">
+            <option>زيت محرك 0W-20</option>
+            <option>زيت DSG7 DQ381</option>
+            <option>AdBlue</option>
+            <option>فلتر زيت / هواء / وقود / مكيف</option>
+            <option>إطارات (Tires)</option>
+            <option>مكابح (Brakes)</option>
+            <option>بطارية AGM</option>
+            <option>تأمين / ضريبة / قرض</option>
+            <option>أخرى</option>
+          </select>
+        </div>
+        <div>
+          <label>المبلغ (DH)</label>
+          <input type="number" id="amount" step="0.01" min="0" required />
+        </div>
+        <div>
+          <label>ملاحظة</label>
+          <input type="text" id="note" placeholder="مثال: تغيير دوري" />
+        </div>
+        <div style="align-self:end;">
+          <button type="submit">حفظ</button>
+        </div>
+      </form>
+
+      <table>
+        <thead>
+          <tr><th>التاريخ</th><th>العداد</th><th>البند</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "seat_ateca_2024_tracker_v1";
+    const LOAN = { price: 310000, down: 30000, monthly: 4200, totalMonths: 84, start: new Date(2024, 4, 1) };
+
+    const defaultState = { odo: 0, photo: "", items: [] };
+    let state = JSON.parse(localStorage.getItem(KEY) || "null") || defaultState;
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      render();
+    }
+
+    function calcLoan() {
+      const now = new Date();
+      let months = (now.getFullYear() - LOAN.start.getFullYear()) * 12 + (now.getMonth() - LOAN.start.getMonth()) + 1;
+      months = Math.max(0, Math.min(LOAN.totalMonths, months));
+      const paid = LOAN.down + months * LOAN.monthly;
+      const left = Math.max(0, LOAN.price - paid);
+      const pct = Math.min(100, Math.round((paid / LOAN.price) * 100));
+      return { months, paid, left, pct };
+    }
+
+    function render() {
+      const spent = state.items.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const maxOdo = state.items.reduce((m, x) => Math.max(m, Number(x.odo || 0)), Number(state.odo || 0));
+      const loan = calcLoan();
+
+      document.getElementById("kpiOdo").textContent = `${maxOdo.toLocaleString()} km`;
+      document.getElementById("kpiSpent").textContent = `${spent.toLocaleString()} DH`;
+      document.getElementById("kpiLoanPaid").textContent = `${loan.paid.toLocaleString()} DH`;
+      document.getElementById("kpiLoanLeft").textContent = `${loan.left.toLocaleString()} DH`;
+      document.getElementById("loanProgressText").textContent = `تقدم القرض: ${loan.pct}% (${loan.months}/${LOAN.totalMonths} قسطاً)`;
+      document.getElementById("loanBar").style.width = `${loan.pct}%`;
+
+      const img = document.getElementById("carPhoto");
+      if (state.photo) { img.src = state.photo; img.style.display = "block"; }
+
+      const tbody = document.getElementById("rows");
+      tbody.innerHTML = state.items.map((it, idx) => `
+        <tr>
+          <td>${it.date}</td>
+          <td>${Number(it.odo).toLocaleString()}</td>
+          <td>${it.category}</td>
+          <td>${Number(it.amount).toLocaleString()} DH</td>
+          <td>${it.note || ""}</td>
+          <td><button class="secondary" style="padding:4px 8px;width:auto;" onclick="delItem(${idx})">حذف</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function delItem(idx) {
+      state.items.splice(idx, 1);
+      save();
+    }
+
+    document.getElementById("expenseForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const item = {
+        date: document.getElementById("date").value,
+        odo: Number(document.getElementById("odo").value),
+        category: document.getElementById("category").value,
+        amount: Number(document.getElementById("amount").value),
+        note: document.getElementById("note").value.trim()
+      };
+      state.items.unshift(item);
+      state.odo = Math.max(state.odo, item.odo);
+      e.target.reset();
+      document.getElementById("date").valueAsDate = new Date();
+      save();
+    });
+
+    document.getElementById("carPhotoInput").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { state.photo = r.result; save(); };
+      r.readAsDataURL(f);
+    });
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "seat_ateca_backup.json";
+      a.click();
+    }
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = JSON.parse(r.result); save(); } catch { alert("ملف JSON غير صالح"); }
+      };
+      r.readAsText(f);
+    });
+
+    document.getElementById("date").valueAsDate = new Date();
+    render();
+  </script>
+</body>
+</html>
