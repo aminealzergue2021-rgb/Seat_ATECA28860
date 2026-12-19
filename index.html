@@ -3,29 +3,315 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مصاريف وصيانة سيات أتيكا 2024</title>
+  <title>Seat Ateca 2024 — 2.0 TDI DSG7</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
   <style>
     :root {
       --bg: #0f172a;
-      --card: #1e293b;
+      --card: #111827;
+      --border: #1f2937;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --ok: #22c55e;
-      --border: #334155;
+      --btn: #0284c7;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 900px; margin: 0 auto; display: grid; gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    h1, h2, h3 { margin: 0 0 10px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; display: grid; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
     .muted { color: var(--muted); font-size: 0.9rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .kpi strong { display: block; font-size: 1.15rem; color: var(--accent); margin-top: 4px; }
+    .actions, .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .row > div { flex: 1 1 160px; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
     input, select, button {
-      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0f172a; color: var(--text); font-size: 0.95rem;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.95rem;
     }
-    button { background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer; border: none; }
+    button {
+      width: auto;
+      background: var(--btn);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #1e293b; border: 1px solid #334155; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .kpi {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi strong { display: block; margin-top: 6px; font-size: 1.15rem; color: var(--accent); }
+    .bar { height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar > i { display: block; height: 100%; background: var(--ok); width: 0%; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: right; }
+    .del { background: #7f1d1d; padding: 5px 9px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Seat Ateca 2024 — 2.0 TDI (150ch) DSG7 DQ381</h1>
+      <div class="muted">تتبع المصاريف والصيانة والقرض (DH) — تخزين محلي عبر localStorage</div>
+      <div class="actions">
+        <button type="button" class="secondary" id="exportBtn">تصدير JSON</button>
+        <label class="secondary" style="display:inline-flex;align-items:center;gap:6px;padding:10px 12px;border-radius:10px;cursor:pointer;margin:0;">
+          استيراد JSON
+          <input type="file" id="importFile" accept="application/json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi"><span class="muted">العداد الحالي</span><strong id="kpiOdo">0 km</strong></div>
+        <div class="kpi"><span class="muted">مجموع المصاريف</span><strong id="kpiExp">0 DH</strong></div>
+        <div class="kpi"><span class="muted">معدل الاستهلاك</span><strong id="kpiAvg">— L/100km</strong></div>
+        <div class="kpi"><span class="muted">الأقساط المؤداة (منذ 05/2024)</span><strong id="kpiPaid">0 DH</strong></div>
+        <div class="kpi"><span class="muted">المتبقي من القرض (إلى 04/2031)</span><strong id="kpiRem">0 DH</strong></div>
+      </div>
+      <div class="muted" id="loanProgressText" style="margin-top:10px;">تقدم القرض: 0%</div>
+      <div class="bar"><i id="loanBar"></i></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:1.1rem;">إضافة مصروف / صيانة</h2>
+      <form id="expenseForm">
+        <div class="row">
+          <div>
+            <label>التاريخ</label>
+            <input type="date" id="date" required />
+          </div>
+          <div>
+            <label>العداد (km)</label>
+            <input type="number" id="odo" min="0" step="1" placeholder="مثال: 42000" />
+          </div>
+          <div>
+            <label>المبلغ (DH)</label>
+            <input type="number" id="amount" min="0" step="0.01" required placeholder="مثال: 650" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>البند</label>
+            <select id="category">
+              <option value="وقود">وقود</option>
+              <option value="زيت محرك 0W-20">زيت محرك 0W-20</option>
+              <option value="صيانة دورية">صيانة دورية</option>
+              <option value="بطارية / كهرباء">بطارية / كهرباء</option>
+              <option value="تأمين / ضرائب">تأمين / ضرائب</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label>اللترات (L - اختياري)</label>
+            <input type="number" id="liters" min="0" step="0.01" placeholder="مثال: 45" />
+          </div>
+          <div>
+            <label>ملاحظة</label>
+            <input type="text" id="note" placeholder="مثال: تغيير دوري" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit">حفظ</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:1.1rem;">السجل</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>البند</th>
+              <th>العداد</th>
+              <th>اللترات</th>
+              <th>المبلغ</th>
+              <th>ملاحظة</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "seat_ateca_2024_state_v1";
+    const LOAN = {
+      total: 310000,
+      down: 30000,
+      monthly: 4200,
+      months: 84,
+      startYear: 2024,
+      startMonth: 5 // مايو 2024
+    };
+
+    const defaultState = { items: [] };
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed.items) ? parsed : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+    }
+
+    function calcLoan() {
+      const now = new Date();
+      const elapsed = Math.max(
+        0,
+        Math.min(
+          LOAN.months,
+          (now.getFullYear() - LOAN.startYear) * 12 + (now.getMonth() + 1 - LOAN.startMonth) + 1
+        )
+      );
+      const paid = Math.min(LOAN.total, LOAN.down + elapsed * LOAN.monthly);
+      const rem = Math.max(0, LOAN.total - paid);
+      const pct = Math.min(100, Math.round((paid / LOAN.total) * 100));
+      return { elapsed, paid, rem, pct };
+    }
+
+    function calcConsumption(items) {
+      const fuelLogs = items
+        .filter(x => Number(x.liters) > 0 && Number(x.odo) > 0)
+        .sort((a, b) => Number(a.odo) - Number(b.odo));
+
+      if (fuelLogs.length < 2) return "— L/100km";
+      const dist = Number(fuelLogs[fuelLogs.length - 1].odo) - Number(fuelLogs[0].odo);
+      const litersSum = fuelLogs.slice(1).reduce((sum, x) => sum + Number(x.liters), 0);
+      if (dist <= 0 || litersSum <= 0) return "— L/100km";
+      return `${((litersSum / dist) * 100).toFixed(2)} L/100km`;
+    }
+
+    function render() {
+      const items = [...state.items].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const maxOdo = items.reduce((m, x) => Math.max(m, Number(x.odo || 0)), 0);
+      const totalExp = items.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const loan = calcLoan();
+
+      document.getElementById("kpiOdo").textContent = `${fmt(maxOdo)} km`;
+      document.getElementById("kpiExp").textContent = `${fmt(totalExp)} DH`;
+      document.getElementById("kpiAvg").textContent = calcConsumption(items);
+      document.getElementById("kpiPaid").textContent = `${fmt(loan.paid)} DH`;
+      document.getElementById("kpiRem").textContent = `${fmt(loan.rem)} DH`;
+      document.getElementById("loanProgressText").textContent =
+        `تقدم القرض: ${loan.pct}% (${loan.elapsed}/${LOAN.months} قسطاً)`;
+      document.getElementById("loanBar").style.width = `${loan.pct}%`;
+
+      const tbody = document.getElementById("logBody");
+      tbody.innerHTML = "";
+      for (const item of items) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.date || ""}</td>
+          <td>${item.category || ""}</td>
+          <td>${item.odo ? `${fmt(item.odo)} km` : "—"}</td>
+          <td>${item.liters ? `${fmt(item.liters)} L` : "—"}</td>
+          <td>${fmt(item.amount)} DH</td>
+          <td>${item.note || ""}</td>
+          <td><button type="button" class="del" data-id="${item.id}">حذف</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+
+    document.getElementById("expenseForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entry = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        date: document.getElementById("date").value,
+        odo: Number(document.getElementById("odo").value || 0),
+        amount: Number(document.getElementById("amount").value || 0),
+        category: document.getElementById("category").value,
+        liters: Number(document.getElementById("liters").value || 0),
+        note: document.getElementById("note").value.trim()
+      };
+      state.items.push(entry);
+      saveState();
+      render();
+      e.target.reset();
+      document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+    });
+
+    document.getElementById("logBody").addEventListener("click", (e) => {
+      const btn = e.target.closest(".del");
+      if (!btn) return;
+      state.items = state.items.filter(x => x.id !== btn.dataset.id);
+      saveState();
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "seat_ateca_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed.items)) throw new Error("Invalid format");
+        state = parsed;
+        saveState();
+        render();
+      } catch {
+        alert("ملف JSON غير صالح");
+      }
+      e.target.value = "";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
